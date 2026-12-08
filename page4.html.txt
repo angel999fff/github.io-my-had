@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель — SparkMatch</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #1e2229; color: #fff; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        
+        /* Окно входа */
+        .login-box { background: #282c34; padding: 40px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+        .login-box h2 { margin-bottom: 20px; text-align: center; color: #ff4b6e; }
+        .login-box input { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 6px; border: 1px solid #3e4451; background: #1e2229; color: #fff; }
+        .login-box button { width: 100%; padding: 12px; background: #ff4b6e; border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer; }
+        .error { color: #ff6b6b; font-size: 14px; margin-bottom: 10px; display: none; text-align: center; }
+
+        /* Панель управления */
+        .dashboard { display: none; width: 100%; max-width: 1000px; background: #282c34; padding: 30px; border-radius: 12px; margin: 20px; }
+        .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid #3e4451; padding-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 12px; border-bottom: 1px solid #3e4451; }
+        th { color: #abb2bf; }
+        .btn-del { background: #e06c75; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+        .btn-logout { background: #4b5263; color: #fff; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <!-- Форма авторизации -->
+    <div class="login-box" id="loginBox">
+        <h2>Вход в Админку</h2>
+        <div class="error" id="errorMsg">Неверный логин или пароль!</div>
+        <form id="adminLoginForm">
+            <input type="text" id="adminUser" placeholder="Логин (admin)" required>
+            <input type="password" id="adminPass" placeholder="Пароль (12345)" required>
+            <button type="submit">Войти</button>
+        </form>
+    </div>
+
+    <!-- Скрытая админ-панель -->
+    <div class="dashboard" id="dashboard">
+        <div class="dash-header">
+            <h2>Управление пользователями (PostgreSQL)</h2>
+            <button class="btn-logout" onclick="logout()">Выйти</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Имя</th>
+                    <th>Email</th>
+                    <th>Статус</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody id="usersTable">
+                <tr>
+                    <td>101</td>
+                    <td>Анна, 23</td>
+                    <td>anna@example.com</td>
+                    <td>Активна</td>
+                    <td><button class="btn-del" onclick="deleteRow(this)">Заблокировать</button></td>
+                </tr>
+                <tr>
+                    <td>102</td>
+                    <td>Максим, 27</td>
+                    <td>max@example.com</td>
+                    <td>Активен</td>
+                    <td><button class="btn-del" onclick="deleteRow(this)">Заблокировать</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // В будущем заменить на POST-запрос к Node.js (/api/admin/login) с JWT-токеном
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+
+            if (user === 'admin' && pass === '12345') {
+                document.getElementById('loginBox').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        });
+
+        function deleteRow(btn) {
+            if (confirm('Удалить / заблокировать пользователя?')) {
+                btn.closest('tr').remove();
+            }
+        }
+
+        function logout() {
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('loginBox').style.display = 'block';
+            document.getElementById('adminPass').value = '';
+        }
+    </script>
+</body>
+</html>
