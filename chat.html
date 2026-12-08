@@ -103,13 +103,18 @@
             box.scrollTop = box.scrollHeight;
 
             // Имитация ответа партнера (в будущем здесь будет WebSocket / Socket.io)
-            setTimeout(() => {
-                const reply = document.createElement('div');
-                reply.className = 'msg partner';
-                reply.textContent = 'Звучит здорово! Расскажи подробнее 🙂';
-                box.appendChild(reply);
-                box.scrollTop = box.scrollHeight;
-            }, 1000);
+// Функция вызывается только при получении реального сообщения
+function receiveMessage(text) {
+  if (!text) return;
+
+  const reply = document.createElement('div');
+  reply.className = 'msg msg-in';
+  reply.textContent = text;
+  
+  box.appendChild(reply);
+  box.scrollTop = box.scrollHeight;
+}
+
         });
     </script>
 </body>
